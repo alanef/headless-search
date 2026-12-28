@@ -252,8 +252,9 @@ class Test_Headless_Search extends WP_UnitTestCase {
 			ob_start();
 			$settings->$render();
 			$html = ob_get_clean();
-			$this->assertStringContainsString( 'type="password"', $html, "control: $render rendered its input" );
-			foreach ( array( 'data-1p-ignore', 'data-lpignore="true"', 'data-bwignore="true"', 'data-form-type="other"', 'autocomplete="new-password"' ) as $attr ) {
+			$this->assertStringContainsString( 'type="text"', $html, "control: $render rendered its input" );
+			$this->assertStringNotContainsString( 'type="password"', $html, "$render: a browser would store a password field and refill an old key" );
+			foreach ( array( '-webkit-text-security:disc', 'data-1p-ignore', 'data-lpignore="true"', 'data-bwignore="true"', 'data-form-type="other"', 'autocomplete="off"' ) as $attr ) {
 				$this->assertStringContainsString( $attr, $html, "$render: $attr" );
 			}
 		}
@@ -577,6 +578,27 @@ class Test_Headless_Search extends WP_UnitTestCase {
 			update_option( 'hsrch_model_name', " $good " );
 			$this->assertSame( $good, get_option( 'hsrch_model_name' ) );
 		}
+	}
+
+	public function test_an_unusual_saved_model_can_be_saved_again_without_an_error() {
+		update_option( 'hsrch_model_name', 'custom-model' );
+		$this->assertSame( 'custom-model', ( new HSRCH_Settings( $this->embeddings ) )->sanitize_model_name( 'custom-model' ) );
+		$this->assertEmpty( get_settings_errors( 'hsrch_model_name' ) );
+	}
+
+	/**
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_caller_key_constant_of_any_shape_wins_over_the_saved_key() {
+		$saved = $this->caller_key();
+		define( 'HSRCH_CALLER_KEY', 'any shape of key, set in wp-config' );
+		$this->assertSame( 200, $this->search( 'constant', array(), array( 'X-HSRCH-Key' => HSRCH_CALLER_KEY ) )->get_status() );
+		$this->assertSame( 401, $this->search( 'constant', array(), array( 'X-HSRCH-Key' => $saved ) )->get_status() );
+	}
+
+	public function test_updates_come_from_the_public_repository() {
+		$this->assertSame( 'https://github.com/alanef/headless-search', get_file_data( HSRCH_PATH . 'headless-search.php', array( 'u' => 'Update URI' ) )['u'] );
 	}
 
 	public function test_a_refused_model_falls_back_to_the_default_when_none_is_saved() {

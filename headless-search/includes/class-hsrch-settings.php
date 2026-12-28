@@ -175,11 +175,17 @@ class HSRCH_Settings {
 	/**
 	 * Attributes that ask browser password managers not to fill a field.
 	 *
-	 * @param string $autocomplete Value of the autocomplete attribute.
+	 * Key fields are masked text inputs, not password inputs: a browser stores the value of a
+	 * password input and can fill an old key back in later.
+	 *
+	 * @param bool $masked Whether to mask what is typed.
 	 * @return void
 	 */
-	private function render_no_autofill_attributes( $autocomplete = 'new-password' ) {
-		echo 'autocomplete="' . esc_attr( $autocomplete ) . '" data-1p-ignore data-lpignore="true" data-bwignore="true" data-form-type="other"';
+	private function render_no_autofill_attributes( $masked = true ) {
+		if ( $masked ) {
+			echo 'style="-webkit-text-security:disc" spellcheck="false" ';
+		}
+		echo 'autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore="true" data-form-type="other"';
 	}
 
 	/**
@@ -251,7 +257,7 @@ class HSRCH_Settings {
 		}
 		$has_key = '' !== (string) get_option( 'hsrch_caller_key', '' );
 		?>
-		<input type="password"
+		<input type="text"
 			name="hsrch_caller_key"
 			id="hsrch_caller_key"
 			value=""
@@ -339,7 +345,7 @@ class HSRCH_Settings {
 		}
 		$has_key = '' !== (string) get_option( 'hsrch_openai_api_key', '' );
 		?>
-		<input type="password"
+		<input type="text"
 			name="hsrch_openai_api_key"
 			id="hsrch_openai_api_key"
 			value=""
@@ -378,7 +384,7 @@ class HSRCH_Settings {
 			id="hsrch_model_name"
 			value="<?php echo esc_attr( $value ); ?>"
 			class="regular-text"
-			<?php $this->render_no_autofill_attributes( 'off' ); ?>
+			<?php $this->render_no_autofill_attributes( false ); ?>
 		/>
 		<p class="description">
 			<?php esc_html_e( 'Default: text-embedding-3-small. Other options: text-embedding-3-large, text-embedding-ada-002', 'headless-search' ); ?>
