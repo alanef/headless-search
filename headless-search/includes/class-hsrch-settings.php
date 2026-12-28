@@ -80,7 +80,7 @@ class HSRCH_Settings {
 			'hsrch_model_name',
 			array(
 				'type'              => 'string',
-				'sanitize_callback' => 'sanitize_text_field',
+				'sanitize_callback' => array( $this, 'sanitize_model_name' ),
 				'default'           => 'text-embedding-3-small',
 			)
 		);
@@ -163,7 +163,7 @@ class HSRCH_Settings {
 			return (string) get_option( 'hsrch_openai_api_key', '' );
 		}
 		// A browser password manager can fill this field on save; refuse anything that is not shaped like an OpenAI key.
-		if ( ! preg_match( '/^sk-[A-Za-z0-9_-]{20,}$/', $value ) ) {
+		if ( ! preg_match( '/\Ask-[A-Za-z0-9_-]{20,}\z/', $value ) ) {
 			if ( function_exists( 'add_settings_error' ) ) {
 				add_settings_error( 'hsrch_openai_api_key', 'hsrch_api_key_format', __( 'The OpenAI API key was not saved: it should start with "sk-" and contain no spaces. The saved key is unchanged.', 'headless-search' ) );
 			}
@@ -173,12 +173,13 @@ class HSRCH_Settings {
 	}
 
 	/**
-	 * Attributes that ask browser password managers not to fill a key field.
+	 * Attributes that ask browser password managers not to fill a field.
 	 *
+	 * @param string $autocomplete Value of the autocomplete attribute.
 	 * @return void
 	 */
-	private function render_no_autofill_attributes() {
-		echo 'autocomplete="new-password" data-1p-ignore data-lpignore="true" data-bwignore="true" data-form-type="other"';
+	private function render_no_autofill_attributes( $autocomplete = 'new-password' ) {
+		echo 'autocomplete="' . esc_attr( $autocomplete ) . '" data-1p-ignore data-lpignore="true" data-bwignore="true" data-form-type="other"';
 	}
 
 	/**
@@ -203,6 +204,16 @@ class HSRCH_Settings {
 	}
 
 	/**
+	 * Generate a caller key. Only keys of this shape can be saved in settings, so a browser password
+	 * manager cannot replace the saved one.
+	 *
+	 * @return string
+	 */
+	public static function generate_caller_key() {
+		return 'hsrch_' . wp_generate_password( 40, false );
+	}
+
+	/**
 	 * Sanitize the caller key. Write-only, like the API key: blank keeps it, the checkbox clears it.
 	 *
 	 * @param mixed $value Submitted value.
@@ -213,16 +224,17 @@ class HSRCH_Settings {
 		if ( ! empty( $_POST['hsrch_clear_caller_key'] ) ) {
 			return '';
 		}
-		// Kept exactly as pasted (only surrounding whitespace trimmed), so it matches the header.
 		$value = is_string( $value ) ? trim( $value ) : '';
-		if ( '' === $value ) {
-			return (string) get_option( 'hsrch_caller_key', '' );
+		$saved = (string) get_option( 'hsrch_caller_key', '' );
+		// A key saved by an earlier version may have any shape, and stays valid.
+		if ( '' === $value || $value === $saved ) {
+			return $saved;
 		}
-		if ( strlen( $value ) < 16 || preg_match( '/[\x00-\x1f\x7f]/', $value ) ) {
+		if ( ! preg_match( '/\Ahsrch_[A-Za-z0-9]{40}\z/', $value ) ) {
 			if ( function_exists( 'add_settings_error' ) ) {
-				add_settings_error( 'hsrch_caller_key', 'hsrch_caller_key_short', __( 'The caller key was not saved: use at least 16 characters, with no line breaks.', 'headless-search' ) );
+				add_settings_error( 'hsrch_caller_key', 'hsrch_caller_key_format', __( 'The caller key was not saved: copy the new key shown under the field. The saved key is unchanged.', 'headless-search' ) );
 			}
-			return (string) get_option( 'hsrch_caller_key', '' );
+			return $saved;
 		}
 		return $value;
 	}
@@ -256,7 +268,32 @@ class HSRCH_Settings {
 		<p class="description">
 			<?php esc_html_e( 'For server-side callers, such as a headless front end or an agent. A call that sends this key in the X-HSRCH-Key header uses one shared search limit instead of the per-visitor one. You can instead define HSRCH_CALLER_KEY in wp-config.php to keep it out of the database.', 'headless-search' ); ?>
 		</p>
+		<p class="description">
+			<?php esc_html_e( 'To set or change the key, copy this new one into the field and save. It is not saved until you do, and it will not be shown again.', 'headless-search' ); ?>
+			<br /><code><?php echo esc_html( self::generate_caller_key() ); ?></code>
+		</p>
 		<?php
+	}
+
+	/**
+	 * Sanitize the model name. Anything that is not an OpenAI embedding model name is refused.
+	 *
+	 * @param mixed $value Submitted value.
+	 * @return string
+	 */
+	public function sanitize_model_name( $value ) {
+		$value = is_string( $value ) ? trim( $value ) : '';
+		$saved = (string) get_option( 'hsrch_model_name', '' );
+		if ( '' !== $value && $value === $saved ) {
+			return $saved;
+		}
+		if ( ! preg_match( '/\Atext-embedding-[a-z0-9][a-z0-9.-]*\z/', $value ) ) {
+			if ( function_exists( 'add_settings_error' ) ) {
+				add_settings_error( 'hsrch_model_name', 'hsrch_model_name_format', __( 'The embedding model was not changed: enter an OpenAI embedding model name, such as text-embedding-3-small.', 'headless-search' ) );
+			}
+			return '' !== $saved ? $saved : 'text-embedding-3-small';
+		}
+		return $value;
 	}
 
 	/**
@@ -341,6 +378,7 @@ class HSRCH_Settings {
 			id="hsrch_model_name"
 			value="<?php echo esc_attr( $value ); ?>"
 			class="regular-text"
+			<?php $this->render_no_autofill_attributes( 'off' ); ?>
 		/>
 		<p class="description">
 			<?php esc_html_e( 'Default: text-embedding-3-small. Other options: text-embedding-3-large, text-embedding-ada-002', 'headless-search' ); ?>

@@ -71,7 +71,7 @@ Query embeddings are cached for a day in the plugin's own table, so a repeated s
 
 = How should a server-side caller search? =
 
-A headless front end, an app server or an agent sends every search from one or a few server addresses, so it would share one per-visitor limit for all its users. Set a caller key: define `HSRCH_CALLER_KEY` in wp-config.php, or save one under Settings > Headless Search. The caller sends it in the `X-HSRCH-Key` header (a `Bearer ` prefix is accepted; the filter `hsrch_caller_key_header` changes the header name). Calls with the key share one limit, 300 uncached searches every 10 minutes by default (filter `hsrch_caller_rate_limit`), and have their own daily limit of 2000 (filter `hsrch_caller_daily_limit`), so searches without the key never use up the caller's allowance and keyed calls do not count towards the per-site daily limit. A call with a wrong key is refused with 401 and counts against the per-visitor limit. The key must be at least 16 characters. Calls without the header are limited per visitor as before.
+A headless front end, an app server or an agent sends every search from one or a few server addresses, so it would share one per-visitor limit for all its users. Set a caller key: copy the new key shown under Settings > Headless Search into the field and save it, or define `HSRCH_CALLER_KEY` in wp-config.php. The caller sends it in the `X-HSRCH-Key` header (a `Bearer ` prefix is accepted; the filter `hsrch_caller_key_header` changes the header name). Calls with the key share one limit, 300 uncached searches every 10 minutes by default (filter `hsrch_caller_rate_limit`), and have their own daily limit of 2000 (filter `hsrch_caller_daily_limit`), so searches without the key never use up the caller's allowance and keyed calls do not count towards the per-site daily limit. A call with a wrong key is refused with 401 and counts against the per-visitor limit. A key set in wp-config.php can be any value; make it long and random, at least 16 characters. Calls without the header are limited per visitor as before.
 
 = Can I change what is returned? =
 
@@ -119,14 +119,7 @@ Yes! Any public post type that is exposed to the REST API can be indexed.
 
 == Changelog ==
 
-= 1.0.0 =
-* Initial release
-* OpenAI embeddings integration
-* REST API search endpoint with cosine similarity ranking
-* Settings page for API key and post type selection
-* Content hash-based change detection
-* Bulk re-index functionality
-* Status endpoint for monitoring
+[See the changelog](https://github.com/alanef/headless-search/blob/main/headless-search/changelog.txt)
 
 == Upgrade Notice ==
 

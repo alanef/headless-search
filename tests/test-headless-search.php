@@ -213,7 +213,7 @@ class Test_Headless_Search extends WP_UnitTestCase {
 
 	public function test_malformed_openai_keys_are_refused() {
 		$settings = new HSRCH_Settings( $this->embeddings );
-		foreach ( array( 'sk-short', 'sk-proj-abc def ghi jkl mno pqr stu', 'proj-abcdefghijklmnopqrstuvwxyz0123', 'sk-abcdefghijklmnopqrstuvwxyz!!' ) as $bad ) {
+		foreach ( array( 'sk-short', 'sk-proj-abc def ghi jkl mno pqr stu', 'proj-abcdefghijklmnopqrstuvwxyz0123', 'sk-abcdefghijklmnopqrstuvwxyz!!', 'my sk-abcdefghijklmnopqrstuvwxyz0123' ) as $bad ) {
 			$this->assertSame( 'sk-test-SECRETKEYVALUE1234', $settings->sanitize_api_key( $bad ), $bad );
 		}
 	}
@@ -531,12 +531,89 @@ class Test_Headless_Search extends WP_UnitTestCase {
 		$this->assertSame( array( 'results' => array(), 'total' => 0, 'query' => 'q' ), $this->search( 'q' )->get_data() );
 	}
 
-	public function test_caller_key_is_kept_exactly_and_short_keys_are_refused() {
+	public function test_only_a_generated_caller_key_replaces_the_saved_one() {
 		$settings = new HSRCH_Settings( $this->embeddings );
-		$key      = 'Ab%41cd<ef  gh' . wp_generate_password( 12, false );
-		$this->assertSame( $key, $settings->sanitize_caller_key( '  ' . $key . ' ' ), 'only surrounding whitespace is trimmed' );
+		$key      = HSRCH_Settings::generate_caller_key();
+		$this->assertSame( $key, $settings->sanitize_caller_key( '  ' . $key . ' ' ), 'control: a generated key saves' );
+		$this->assertEmpty( get_settings_errors( 'hsrch_caller_key' ), 'control: no error for a generated key' );
 		update_option( 'hsrch_caller_key', $key );
-		$this->assertSame( $key, $settings->sanitize_caller_key( 'short' ), 'a short key is refused and the saved one kept' );
+		foreach ( array( 'short', 'a-long-admin-password-from-the-browser', 'x' . $key, $key . 'x', $key . '!', substr( $key, 0, -1 ), strtoupper( $key ) ) as $bad ) {
+			$this->assertSame( $key, $settings->sanitize_caller_key( $bad ), $bad );
+		}
+		$this->assertContains( 'hsrch_caller_key_format', wp_list_pluck( get_settings_errors( 'hsrch_caller_key' ), 'code' ), 'the admin is told the key was not saved' );
+		$this->assertNotSame( $key, HSRCH_Settings::generate_caller_key(), 'each generated key is new' );
+	}
+
+	public function test_a_caller_key_saved_before_the_new_format_keeps_working() {
+		$settings = new HSRCH_Settings( $this->embeddings );
+		$old      = 'Ab%41cd<ef  gh' . wp_generate_password( 12, false );
+		update_option( 'hsrch_caller_key', $old );
+		$this->assertSame( $old, $settings->sanitize_caller_key( '' ), 'blank keeps it' );
+		$this->assertSame( $old, $settings->sanitize_caller_key( $old ), 'saving the same key again keeps it' );
+		$this->assertEmpty( get_settings_errors( 'hsrch_caller_key' ) );
+		$this->assertSame( 200, $this->search( 'old key', array(), array( 'X-HSRCH-Key' => $old ) )->get_status() );
+		$this->assertSame( 401, $this->search( 'old key', array(), array( 'X-HSRCH-Key' => $old . 'x' ) )->get_status(), 'control: another key is refused' );
+	}
+
+	public function test_caller_key_field_offers_a_key_that_saves() {
+		$settings = new HSRCH_Settings( $this->embeddings );
+		ob_start();
+		$settings->render_caller_key_field();
+		$this->assertSame( 1, preg_match( '#<code>([^<]+)</code>#', ob_get_clean(), $m ) );
+		$this->assertSame( $m[1], $settings->sanitize_caller_key( $m[1] ) );
+		$this->assertSame( '', get_option( 'hsrch_caller_key', '' ), 'showing a key does not save it' );
+	}
+
+	public function test_only_a_model_name_replaces_the_saved_model() {
+		( new HSRCH_Settings( $this->embeddings ) )->register_settings();
+		update_option( 'hsrch_model_name', 'text-embedding-3-large' );
+		$this->assertSame( 'text-embedding-3-large', get_option( 'hsrch_model_name' ), 'control: a model name saves' );
+		foreach ( array( 'admin', 'admin@example.com', '', 'text-embedding-', 'my text-embedding-3-small', 'text-embedding-3-small admin' ) as $bad ) {
+			update_option( 'hsrch_model_name', $bad );
+			$this->assertSame( 'text-embedding-3-large', get_option( 'hsrch_model_name' ), "refused: $bad" );
+		}
+		$this->assertContains( 'hsrch_model_name_format', wp_list_pluck( get_settings_errors( 'hsrch_model_name' ), 'code' ), 'the admin is told the model was not saved' );
+		foreach ( array( 'text-embedding-3-small', 'text-embedding-ada-002' ) as $good ) {
+			update_option( 'hsrch_model_name', " $good " );
+			$this->assertSame( $good, get_option( 'hsrch_model_name' ) );
+		}
+	}
+
+	public function test_a_refused_model_falls_back_to_the_default_when_none_is_saved() {
+		$settings = new HSRCH_Settings( $this->embeddings );
+		update_option( 'hsrch_model_name', '' );
+		$this->assertSame( 'text-embedding-3-small', $settings->sanitize_model_name( 'admin' ) );
+	}
+
+	public function test_model_field_asks_password_managers_not_to_fill_it() {
+		ob_start();
+		( new HSRCH_Settings( $this->embeddings ) )->render_model_field();
+		$html = ob_get_clean();
+		foreach ( array( 'type="text"', 'autocomplete="off"', 'data-1p-ignore', 'data-lpignore="true"', 'data-bwignore="true"', 'data-form-type="other"' ) as $attr ) {
+			$this->assertStringContainsString( $attr, $html );
+		}
+	}
+
+	public function test_stored_search_keys_are_salted() {
+		global $wpdb;
+		$before                 = $_SERVER['REMOTE_ADDR'] ?? null;
+		$_SERVER['REMOTE_ADDR'] = '203.0.113.7';
+		$this->search( 'salted' );
+		$_SERVER['REMOTE_ADDR'] = $before;
+		$this->assertSame( 1, (int) get_transient( 'hsrch_rl_' . wp_hash( '203.0.113.7' ) ) );
+		$this->assertFalse( get_transient( 'hsrch_rl_' . md5( '203.0.113.7' ) ) );
+		$model = get_option( 'hsrch_model_name', 'text-embedding-3-small' );
+		$this->assertSame( array( wp_hash( $model . '|salted' ) ), $wpdb->get_col( "SELECT cache_key FROM {$wpdb->prefix}hsrch_query_cache" ) ); // phpcs:ignore WordPress.DB
+	}
+
+	public function test_upgrade_empties_the_query_cache_once() {
+		( new HSRCH_Query_Cache() )->set( md5( 'old' ), array( 0.1, 0.2 ) );
+		update_option( 'hsrch_db_version', '1.1' );
+		hsrch_check_db_version();
+		$this->assertSame( 0, $this->cache_rows() );
+		( new HSRCH_Query_Cache() )->set( md5( 'new' ), array( 0.1, 0.2 ) );
+		hsrch_activate();
+		$this->assertSame( 1, $this->cache_rows(), 'control: reactivating keeps the cache' );
 	}
 
 	private function cache_rows() {

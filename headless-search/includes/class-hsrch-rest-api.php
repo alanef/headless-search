@@ -501,7 +501,7 @@ class HSRCH_REST_API {
 		$model     = get_option( 'hsrch_model_name', 'text-embedding-3-small' );
 		$normal    = trim( preg_replace( '/\s+/', ' ', $search_query ) );
 		$normal    = function_exists( 'mb_strtolower' ) ? mb_strtolower( $normal ) : strtolower( $normal );
-		$cache_key = md5( $model . '|' . $normal );
+		$cache_key = wp_hash( $model . '|' . $normal );
 		/**
 		 * Filter how long a query embedding is cached, in seconds.
 		 *
@@ -604,7 +604,7 @@ class HSRCH_REST_API {
 	 */
 	private function ip_bucket_key() {
 		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'unknown';
-		return 'hsrch_rl_' . md5( $ip );
+		return 'hsrch_rl_' . wp_hash( $ip );
 	}
 
 	/**

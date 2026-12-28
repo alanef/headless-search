@@ -24,7 +24,7 @@ if ( ! defined( 'WPINC' ) ) {
 
 // Define plugin constants.
 define( 'HSRCH_VERSION', '1.1.1' );
-define( 'HSRCH_DB_VERSION', '1.1' );
+define( 'HSRCH_DB_VERSION', '1.2' );
 define( 'HSRCH_PATH', plugin_dir_path( __FILE__ ) );
 define( 'HSRCH_URL', plugin_dir_url( __FILE__ ) );
 define( 'HSRCH_BASENAME', plugin_basename( __FILE__ ) );
@@ -68,6 +68,12 @@ function hsrch_activate() {
 	dbDelta( $cache_sql );
 
 	hsrch_delete_legacy_query_transients();
+
+	// The cache key format changed in 1.2, so older rows can no longer be found.
+	if ( version_compare( (string) get_option( 'hsrch_db_version', '0' ), '1.2', '<' ) ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query( "DELETE FROM {$cache_table}" );
+	}
 
 	update_option( 'hsrch_db_version', HSRCH_DB_VERSION );
 
