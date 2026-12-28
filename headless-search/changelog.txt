@@ -1,4 +1,4 @@
-= Unreleased =
+= 1.1.2 =
 * Changed: updates now come from the plugin's public GitHub repository
 * Changed: a new caller key saved in settings must be one generated on the settings page; a key already saved, or set in wp-config.php, keeps working
 * Fixed: a browser-filled value can no longer replace the saved caller key or embedding model

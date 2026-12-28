@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Headless Search 1.1.1\n"
+"Project-Id-Version: Headless Search 1.1.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/headless-search\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T14:33:23+00:00\n"
+"POT-Creation-Date: 2026-12-28T21:55:53+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: headless-search\n"
@@ -41,7 +41,7 @@ msgstr ""
 msgid "https://fullworksplugins.com"
 msgstr ""
 
-#: headless-search.php:192
+#: headless-search.php:198
 msgid "Settings"
 msgstr ""
 
@@ -182,103 +182,111 @@ msgstr ""
 msgid "The OpenAI API key was not saved: it should start with \"sk-\" and contain no spaces. The saved key is unchanged."
 msgstr ""
 
-#: includes/class-hsrch-settings.php:223
-msgid "The caller key was not saved: use at least 16 characters, with no line breaks."
+#: includes/class-hsrch-settings.php:235
+msgid "The caller key was not saved: copy the new key shown under the field. The saved key is unchanged."
 msgstr ""
 
-#: includes/class-hsrch-settings.php:237
+#: includes/class-hsrch-settings.php:249
 msgid "The caller key is set by the HSRCH_CALLER_KEY constant in wp-config.php."
 msgstr ""
 
-#: includes/class-hsrch-settings.php:248
-#: includes/class-hsrch-settings.php:311
+#: includes/class-hsrch-settings.php:260
+#: includes/class-hsrch-settings.php:348
 msgid "A key is saved. Leave blank to keep it."
 msgstr ""
 
-#: includes/class-hsrch-settings.php:253
-#: includes/class-hsrch-settings.php:316
+#: includes/class-hsrch-settings.php:265
+#: includes/class-hsrch-settings.php:353
 msgid "Remove the saved key"
 msgstr ""
 
-#: includes/class-hsrch-settings.php:257
+#: includes/class-hsrch-settings.php:269
 msgid "For server-side callers, such as a headless front end or an agent. A call that sends this key in the X-HSRCH-Key header uses one shared search limit instead of the per-visitor one. You can instead define HSRCH_CALLER_KEY in wp-config.php to keep it out of the database."
 msgstr ""
 
-#: includes/class-hsrch-settings.php:281
+#: includes/class-hsrch-settings.php:272
+msgid "To set or change the key, copy this new one into the field and save. It is not saved until you do, and it will not be shown again."
+msgstr ""
+
+#: includes/class-hsrch-settings.php:292
+msgid "The embedding model was not changed: enter an OpenAI embedding model name, such as text-embedding-3-small."
+msgstr ""
+
+#: includes/class-hsrch-settings.php:318
 msgid "Configure your OpenAI API credentials for generating embeddings."
 msgstr ""
 
-#: includes/class-hsrch-settings.php:290
+#: includes/class-hsrch-settings.php:327
 msgid "Select which post types should be indexed for semantic search."
 msgstr ""
 
-#: includes/class-hsrch-settings.php:300
+#: includes/class-hsrch-settings.php:337
 msgid "The API key is set by the HSRCH_OPENAI_API_KEY constant in wp-config.php."
 msgstr ""
 
 #. translators: %s: OpenAI API keys URL
-#: includes/class-hsrch-settings.php:323
+#: includes/class-hsrch-settings.php:360
 #, php-format
 msgid "Get your API key from %s. You can instead define HSRCH_OPENAI_API_KEY in wp-config.php to keep it out of the database."
 msgstr ""
 
-#: includes/class-hsrch-settings.php:346
+#: includes/class-hsrch-settings.php:384
 msgid "Default: text-embedding-3-small. Other options: text-embedding-3-large, text-embedding-ada-002"
 msgstr ""
 
-#: includes/class-hsrch-settings.php:411
+#: includes/class-hsrch-settings.php:449
 msgid "Index Status"
 msgstr ""
 
-#: includes/class-hsrch-settings.php:416
+#: includes/class-hsrch-settings.php:454
 msgid "Post Type"
 msgstr ""
 
-#: includes/class-hsrch-settings.php:417
+#: includes/class-hsrch-settings.php:455
 msgid "Indexed"
 msgstr ""
 
-#: includes/class-hsrch-settings.php:423
+#: includes/class-hsrch-settings.php:461
 msgid "No posts indexed yet."
 msgstr ""
 
-#: includes/class-hsrch-settings.php:436
+#: includes/class-hsrch-settings.php:474
 msgid "Total"
 msgstr ""
 
-#: includes/class-hsrch-settings.php:442
-#: includes/class-hsrch-settings.php:448
+#: includes/class-hsrch-settings.php:480
+#: includes/class-hsrch-settings.php:486
 msgid "Test API Connection"
 msgstr ""
 
-#: includes/class-hsrch-settings.php:443
+#: includes/class-hsrch-settings.php:481
 msgid "Test your OpenAI API key by generating a sample embedding."
 msgstr ""
 
-#: includes/class-hsrch-settings.php:451
+#: includes/class-hsrch-settings.php:489
 msgid "Re-index All Posts"
 msgstr ""
 
-#: includes/class-hsrch-settings.php:452
+#: includes/class-hsrch-settings.php:490
 msgid "Force re-index all posts of the selected types. This will regenerate embeddings for all posts regardless of content changes."
 msgstr ""
 
-#: includes/class-hsrch-settings.php:457
+#: includes/class-hsrch-settings.php:495
 msgid "Re-index All"
 msgstr ""
 
-#: includes/class-hsrch-settings.php:462
+#: includes/class-hsrch-settings.php:500
 msgid "REST API Endpoints"
 msgstr ""
 
-#: includes/class-hsrch-settings.php:463
+#: includes/class-hsrch-settings.php:501
 msgid "Use these endpoints to search and check status:"
 msgstr ""
 
-#: includes/class-hsrch-settings.php:466
+#: includes/class-hsrch-settings.php:504
 msgid "Search:"
 msgstr ""
 
-#: includes/class-hsrch-settings.php:470
+#: includes/class-hsrch-settings.php:508
 msgid "Status:"
 msgstr ""
