@@ -1,0 +1,284 @@
+# Copyright (C) 2026 Alan Fuller
+# This file is distributed under the GPL v2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Headless Search 1.1.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/headless-search\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-28T14:33:23+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: headless-search\n"
+
+#. Plugin Name of the plugin
+#: headless-search.php
+#: includes/class-hsrch-settings.php:44
+#: includes/class-hsrch-settings.php:45
+msgid "Headless Search"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: headless-search.php
+msgid "https://github.com/alanef/headless-search"
+msgstr ""
+
+#. Description of the plugin
+#: headless-search.php
+msgid "AI-powered semantic search using OpenAI embeddings for headless WordPress."
+msgstr ""
+
+#. Author of the plugin
+#: headless-search.php
+msgid "Alan Fuller"
+msgstr ""
+
+#. Author URI of the plugin
+#: headless-search.php
+msgid "https://fullworksplugins.com"
+msgstr ""
+
+#: headless-search.php:192
+msgid "Settings"
+msgstr ""
+
+#: includes/class-hsrch-admin.php:45
+#: includes/class-hsrch-admin.php:86
+msgid "Unauthorized"
+msgstr ""
+
+#. translators: 1: number of posts indexed, 2: number of errors
+#: includes/class-hsrch-admin.php:169
+#, php-format
+msgid "Re-indexed %1$d posts with %2$d errors. Check your API key and try again."
+msgstr ""
+
+#. translators: %d: number of posts indexed
+#: includes/class-hsrch-admin.php:184
+#, php-format
+msgid "Successfully re-indexed %d posts."
+msgstr ""
+
+#: includes/class-hsrch-admin.php:197
+msgid "No post types selected for indexing. Please select at least one post type."
+msgstr ""
+
+#. translators: %d: number of embedding dimensions
+#: includes/class-hsrch-admin.php:211
+#, php-format
+msgid "API connection successful! Generated test embedding with %d dimensions."
+msgstr ""
+
+#: includes/class-hsrch-admin.php:229
+msgid "API Error:"
+msgstr ""
+
+#: includes/class-hsrch-embeddings.php:134
+msgid "OpenAI API key not configured"
+msgstr ""
+
+#: includes/class-hsrch-embeddings.php:178
+msgid "Unknown OpenAI error"
+msgstr ""
+
+#: includes/class-hsrch-embeddings.php:183
+msgid "Invalid response from OpenAI"
+msgstr ""
+
+#: includes/class-hsrch-embeddings.php:201
+msgid "Post not found"
+msgstr ""
+
+#: includes/class-hsrch-rest-api.php:55
+msgid "Search query"
+msgstr ""
+
+#: includes/class-hsrch-rest-api.php:61
+msgid "Comma-separated list of post types to search"
+msgstr ""
+
+#: includes/class-hsrch-rest-api.php:67
+msgid "Maximum number of results (max 50). Missing, empty, 0 or negative uses the default."
+msgstr ""
+
+#: includes/class-hsrch-rest-api.php:73
+msgid "Taxonomy for the term filter. Must be public and shown in REST."
+msgstr ""
+
+#: includes/class-hsrch-rest-api.php:79
+msgid "Term slug or ID. Results are limited to posts in this term or its child terms."
+msgstr ""
+
+#: includes/class-hsrch-rest-api.php:85
+msgid "Include posts the site excludes from search by default."
+msgstr ""
+
+#: includes/class-hsrch-rest-api.php:126
+msgid "Search query cannot be empty"
+msgstr ""
+
+#: includes/class-hsrch-rest-api.php:274
+msgid "Limit must be a whole number"
+msgstr ""
+
+#: includes/class-hsrch-rest-api.php:301
+msgid "The term filter needs a public taxonomy and a term"
+msgstr ""
+
+#: includes/class-hsrch-rest-api.php:452
+msgid "Invalid key"
+msgstr ""
+
+#: includes/class-hsrch-rest-api.php:477
+msgid "Search query must be a string"
+msgstr ""
+
+#. translators: %d: maximum number of characters
+#: includes/class-hsrch-rest-api.php:483
+#, php-format
+msgid "Search query must be %d characters or fewer"
+msgstr ""
+
+#: includes/class-hsrch-rest-api.php:528
+msgid "Search is temporarily unavailable"
+msgstr ""
+
+#: includes/class-hsrch-rest-api.php:576
+msgid "Too many searches, please try again later"
+msgstr ""
+
+#: includes/class-hsrch-rest-api.php:616
+msgid "Too many searches, please try again shortly"
+msgstr ""
+
+#: includes/class-hsrch-settings.php:101
+msgid "API Settings"
+msgstr ""
+
+#: includes/class-hsrch-settings.php:108
+msgid "OpenAI API Key"
+msgstr ""
+
+#: includes/class-hsrch-settings.php:116
+msgid "Embedding Model"
+msgstr ""
+
+#: includes/class-hsrch-settings.php:124
+msgid "Caller key (optional)"
+msgstr ""
+
+#: includes/class-hsrch-settings.php:133
+msgid "Indexing Settings"
+msgstr ""
+
+#: includes/class-hsrch-settings.php:140
+msgid "Post Types to Index"
+msgstr ""
+
+#: includes/class-hsrch-settings.php:168
+msgid "The OpenAI API key was not saved: it should start with \"sk-\" and contain no spaces. The saved key is unchanged."
+msgstr ""
+
+#: includes/class-hsrch-settings.php:223
+msgid "The caller key was not saved: use at least 16 characters, with no line breaks."
+msgstr ""
+
+#: includes/class-hsrch-settings.php:237
+msgid "The caller key is set by the HSRCH_CALLER_KEY constant in wp-config.php."
+msgstr ""
+
+#: includes/class-hsrch-settings.php:248
+#: includes/class-hsrch-settings.php:311
+msgid "A key is saved. Leave blank to keep it."
+msgstr ""
+
+#: includes/class-hsrch-settings.php:253
+#: includes/class-hsrch-settings.php:316
+msgid "Remove the saved key"
+msgstr ""
+
+#: includes/class-hsrch-settings.php:257
+msgid "For server-side callers, such as a headless front end or an agent. A call that sends this key in the X-HSRCH-Key header uses one shared search limit instead of the per-visitor one. You can instead define HSRCH_CALLER_KEY in wp-config.php to keep it out of the database."
+msgstr ""
+
+#: includes/class-hsrch-settings.php:281
+msgid "Configure your OpenAI API credentials for generating embeddings."
+msgstr ""
+
+#: includes/class-hsrch-settings.php:290
+msgid "Select which post types should be indexed for semantic search."
+msgstr ""
+
+#: includes/class-hsrch-settings.php:300
+msgid "The API key is set by the HSRCH_OPENAI_API_KEY constant in wp-config.php."
+msgstr ""
+
+#. translators: %s: OpenAI API keys URL
+#: includes/class-hsrch-settings.php:323
+#, php-format
+msgid "Get your API key from %s. You can instead define HSRCH_OPENAI_API_KEY in wp-config.php to keep it out of the database."
+msgstr ""
+
+#: includes/class-hsrch-settings.php:346
+msgid "Default: text-embedding-3-small. Other options: text-embedding-3-large, text-embedding-ada-002"
+msgstr ""
+
+#: includes/class-hsrch-settings.php:411
+msgid "Index Status"
+msgstr ""
+
+#: includes/class-hsrch-settings.php:416
+msgid "Post Type"
+msgstr ""
+
+#: includes/class-hsrch-settings.php:417
+msgid "Indexed"
+msgstr ""
+
+#: includes/class-hsrch-settings.php:423
+msgid "No posts indexed yet."
+msgstr ""
+
+#: includes/class-hsrch-settings.php:436
+msgid "Total"
+msgstr ""
+
+#: includes/class-hsrch-settings.php:442
+#: includes/class-hsrch-settings.php:448
+msgid "Test API Connection"
+msgstr ""
+
+#: includes/class-hsrch-settings.php:443
+msgid "Test your OpenAI API key by generating a sample embedding."
+msgstr ""
+
+#: includes/class-hsrch-settings.php:451
+msgid "Re-index All Posts"
+msgstr ""
+
+#: includes/class-hsrch-settings.php:452
+msgid "Force re-index all posts of the selected types. This will regenerate embeddings for all posts regardless of content changes."
+msgstr ""
+
+#: includes/class-hsrch-settings.php:457
+msgid "Re-index All"
+msgstr ""
+
+#: includes/class-hsrch-settings.php:462
+msgid "REST API Endpoints"
+msgstr ""
+
+#: includes/class-hsrch-settings.php:463
+msgid "Use these endpoints to search and check status:"
+msgstr ""
+
+#: includes/class-hsrch-settings.php:466
+msgid "Search:"
+msgstr ""
+
+#: includes/class-hsrch-settings.php:470
+msgid "Status:"
+msgstr ""

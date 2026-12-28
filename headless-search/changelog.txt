@@ -1,0 +1,34 @@
+= Unreleased =
+* Changed: updates now come from the plugin's public GitHub repository
+
+= 1.1.1 =
+* Fixed: a browser-filled password can no longer replace the saved OpenAI key; a value that is not shaped like an OpenAI key is refused and the saved key kept
+
+= 1.1.0 =
+* Added: search results include the title, link and a plain-text excerpt, after the existing fields
+* Added: the `taxonomy` and `term` parameters limit a search to one term and its child terms
+* Added: sites can leave posts out of search by term or slug prefix (filter `hsrch_search_exclusions`), and callers can include them with `include_excluded`
+* Added: an optional minimum score (filter `hsrch_min_score`), a filterable default number of results (filter `hsrch_default_limit`), and a filter to leave restricted posts out of results (filter `hsrch_is_servable`)
+* Added: an optional caller key (HSRCH_CALLER_KEY in wp-config.php, or in settings) gives server-side callers their own search limit and their own daily limit (filter `hsrch_caller_daily_limit`, default 2000)
+* Changed: a search with an empty, 0 or negative limit returns the default number of results
+* Fixed: posts that are no longer published, now have a password, or whose post type is no longer indexed or public, are left out of results even before they are re-indexed
+* Security: improved security
+* Added: the OpenAI API key can be set with the HSRCH_OPENAI_API_KEY constant in wp-config.php, keeping it out of the database
+* Added: category and other public term names are part of the indexed text, so searches match an article's topic as well as its words
+* Added: search query embeddings are cached for a day in the plugin's own table, which keeps at most 1000 entries (filter `hsrch_query_cache_max_entries`), and uncached searches are limited per visitor and per day (filterable)
+* Fixed: the status endpoint reports the API key as configured when it is set in wp-config.php
+* Fixed: searching no longer fails on servers without the PHP mbstring extension
+* Changed: the saved API key is no longer shown in the settings field; leave it blank to keep the key, or tick "Remove the saved key"
+* Changed: password-protected posts are no longer indexed
+* Changed: search queries are limited to 200 characters
+* Fixed: changing a post's categories now re-indexes it
+* Fixed: long articles were cut at 8000 characters before indexing; up to 20000 are now indexed
+
+= 1.0.0 =
+* Initial release
+* OpenAI embeddings integration
+* REST API search endpoint with cosine similarity ranking
+* Settings page for API key and post type selection
+* Content hash-based change detection
+* Bulk re-index functionality
+* Status endpoint for monitoring
