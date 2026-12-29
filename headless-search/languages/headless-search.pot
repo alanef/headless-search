@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Headless Search 1.1.2\n"
+"Project-Id-Version: Headless Search 1.1.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/headless-search\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T21:58:29+00:00\n"
+"POT-Creation-Date: 2026-12-29T11:49:16+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: headless-search\n"
@@ -41,7 +41,7 @@ msgstr ""
 msgid "https://fullworksplugins.com"
 msgstr ""
 
-#: headless-search.php:198
+#: headless-search.php:199
 msgid "Settings"
 msgstr ""
 
@@ -120,37 +120,37 @@ msgstr ""
 msgid "Search query cannot be empty"
 msgstr ""
 
-#: includes/class-hsrch-rest-api.php:274
+#: includes/class-hsrch-rest-api.php:275
 msgid "Limit must be a whole number"
 msgstr ""
 
-#: includes/class-hsrch-rest-api.php:301
+#: includes/class-hsrch-rest-api.php:302
 msgid "The term filter needs a public taxonomy and a term"
 msgstr ""
 
-#: includes/class-hsrch-rest-api.php:452
+#: includes/class-hsrch-rest-api.php:454
 msgid "Invalid key"
 msgstr ""
 
-#: includes/class-hsrch-rest-api.php:477
+#: includes/class-hsrch-rest-api.php:479
 msgid "Search query must be a string"
 msgstr ""
 
 #. translators: %d: maximum number of characters
-#: includes/class-hsrch-rest-api.php:483
+#: includes/class-hsrch-rest-api.php:485
 #, php-format
 msgid "Search query must be %d characters or fewer"
 msgstr ""
 
-#: includes/class-hsrch-rest-api.php:528
+#: includes/class-hsrch-rest-api.php:530
 msgid "Search is temporarily unavailable"
 msgstr ""
 
-#: includes/class-hsrch-rest-api.php:576
+#: includes/class-hsrch-rest-api.php:578
 msgid "Too many searches, please try again later"
 msgstr ""
 
-#: includes/class-hsrch-rest-api.php:616
+#: includes/class-hsrch-rest-api.php:618
 msgid "Too many searches, please try again shortly"
 msgstr ""
 

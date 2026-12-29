@@ -1,4 +1,4 @@
-= Unreleased =
+= 1.1.3 =
 * Fixed: search again finds content types that have no public pages of their own, when the WordPress REST API shows them to signed-out visitors
 
 = 1.1.2 =

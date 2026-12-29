@@ -3,7 +3,7 @@
  * Plugin Name:       Headless Search
  * Plugin URI:        https://github.com/alanef/headless-search
  * Description:       AI-powered semantic search using OpenAI embeddings for headless WordPress.
- * Version:           1.1.2
+ * Version:           1.1.3
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Update URI:        https://github.com/alanef/headless-search
@@ -23,7 +23,7 @@ if ( ! defined( 'WPINC' ) ) {
 }
 
 // Define plugin constants.
-define( 'HSRCH_VERSION', '1.1.2' );
+define( 'HSRCH_VERSION', '1.1.3' );
 define( 'HSRCH_DB_VERSION', '1.2' );
 define( 'HSRCH_PATH', plugin_dir_path( __FILE__ ) );
 define( 'HSRCH_URL', plugin_dir_url( __FILE__ ) );
