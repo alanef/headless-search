@@ -28,6 +28,15 @@ class HSRCH_Test_No_Content_Controller extends WP_REST_Posts_Controller {
 	}
 }
 
+/** REST controller that shows content only to editors. */
+class HSRCH_Test_Edit_Context_Controller extends WP_REST_Posts_Controller {
+	public function get_item_schema() {
+		$schema = parent::get_item_schema();
+		$schema['properties']['content']['context'] = array( 'edit' );
+		return $schema;
+	}
+}
+
 class Test_Rest_Only_Types extends WP_UnitTestCase {
 
 	const KEY = 'hsrch_abcdefghijabcdefghijabcdefghijabcdefghij';
@@ -161,6 +170,37 @@ class Test_Rest_Only_Types extends WP_UnitTestCase {
 		$this->assert_found_by_everyone( array(), 'hsrch_kb' );
 	}
 
+	/** @dataProvider data_unanswerable_routes */
+	public function test_a_route_that_cannot_give_an_answer_leaves_the_post_out( $change ) {
+		$this->type( 'hsrch_kb' );
+		$this->make( 'hsrch_kb' );
+		add_filter(
+			'rest_endpoints',
+			function ( $endpoints ) use ( $change ) {
+				foreach ( $endpoints as $route => &$handlers ) {
+					if ( 0 === strpos( $route, '/wp/v2/hsrch_kb-items/' ) ) {
+						foreach ( $handlers as $i => &$handler ) {
+							if ( is_int( $i ) ) {
+								$handler = $change( $handler );
+							}
+						}
+					}
+				}
+				return $endpoints;
+			}
+		);
+		$this->assert_found_by_everyone( array(), 'hsrch_kb' );
+	}
+
+	public function data_unanswerable_routes() {
+		return array(
+			'no permission check'  => array( function ( $h ) { $h['permission_callback'] = null; return $h; } ),
+			'not callable'         => array( function ( $h ) { $h['permission_callback'] = 'hsrch_no_such_function'; return $h; } ),
+			'answer is not a bool' => array( function ( $h ) { $h['permission_callback'] = function () { return 'yes'; }; return $h; } ),
+			'missing parameter'    => array( function ( $h ) { $h['args']['token'] = array( 'required' => true ); return $h; } ),
+		);
+	}
+
 	public function test_a_route_removed_from_rest_is_not_found() {
 		$this->type( 'hsrch_kb' );
 		$this->make( 'hsrch_kb' );
@@ -243,8 +283,12 @@ class Test_Rest_Only_Types extends WP_UnitTestCase {
 		$this->make( 'hsrch_titles', array( 'post_title' => 'A', 'post_content' => 'stored but not shown', 'post_excerpt' => '' ) );
 		$this->make( 'hsrch_titles', array( 'post_title' => 'A', 'post_content' => '', 'post_excerpt' => 'stored but not shown' ) );
 		$this->make( 'hsrch_nocontent', array( 'post_content' => 'stored but not shown' ) );
+		$this->type( 'hsrch_editonly', array( 'rest_controller_class' => 'HSRCH_Test_Edit_Context_Controller' ) );
+		$this->make( 'hsrch_editonly', array( 'post_content' => 'shown to editors only' ) );
+		$this->type( 'hsrch_notitle', array( 'supports' => array( 'editor' ) ) );
+		$this->make( 'hsrch_notitle', array( 'post_title' => 'stored but not shown', 'post_excerpt' => '' ) );
 		$plain = $this->make( 'hsrch_titles', array( 'post_title' => 'Only a title', 'post_content' => '', 'post_excerpt' => '' ) );
-		$this->assert_found_by_everyone( array( $plain ), 'hsrch_titles,hsrch_nocontent' );
+		$this->assert_found_by_everyone( array( $plain ), 'hsrch_titles,hsrch_nocontent,hsrch_editonly,hsrch_notitle' );
 	}
 
 	public function test_several_hundred_results_are_checked_quickly() {
@@ -257,5 +301,10 @@ class Test_Rest_Only_Types extends WP_UnitTestCase {
 		$queries = get_num_queries();
 		$this->assertSame( count( $ids ), rest_do_request( $request )->get_data()['total'] );
 		$this->assertLessThan( 20, get_num_queries() - $queries, 'the check does not query the database for each result' );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$queries = get_num_queries();
+		$this->assertSame( count( $ids ), rest_do_request( $request )->get_data()['total'] );
+		$this->assertLessThan( 20, get_num_queries() - $queries, 'nor when an administrator searches' );
 	}
 }
