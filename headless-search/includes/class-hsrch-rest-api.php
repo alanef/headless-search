@@ -235,10 +235,11 @@ class HSRCH_REST_API {
 		// The index can be stale (imports, direct SQL), so each result is checked as servable
 		// now. A row that fails is dropped whole: every returned result has all its fields.
 		_prime_post_caches( wp_list_pluck( $scored, 'post_id' ), false, false );
-		$servable = array();
+		$servable     = array();
+		$public_check = new HSRCH_Public_Check();
 		foreach ( $scored as $item ) {
 			$post = get_post( $item['post_id'] );
-			if ( $post && $this->is_servable( $post, $request ) ) {
+			if ( $post && $this->is_servable( $post, $request, $public_check ) ) {
 				$servable[] = $item;
 			}
 		}
@@ -380,18 +381,19 @@ class HSRCH_REST_API {
 	}
 
 	/**
-	 * Whether a post may be returned now: indexable, of a type that is still indexed and
-	 * viewable, and not refused by the site.
+	 * Whether a post may be returned now: indexable, of a type that is still indexed,
+	 * readable by a signed-out visitor, and not refused by the site.
 	 *
-	 * @param WP_Post         $post    Post.
-	 * @param WP_REST_Request $request The request.
+	 * @param WP_Post            $post         Post.
+	 * @param WP_REST_Request    $request      The request.
+	 * @param HSRCH_Public_Check $public_check Check shared by the results of one search.
 	 * @return bool
 	 */
-	private function is_servable( $post, $request ) {
+	private function is_servable( $post, $request, $public_check ) {
 		$types = get_option( 'hsrch_indexed_post_types', array() );
 		if ( ! $this->embeddings->is_indexable( $post )
 			|| ! is_array( $types ) || ! in_array( $post->post_type, $types, true )
-			|| ! is_post_type_viewable( $post->post_type ) ) {
+			|| ! $public_check->is_public( $post ) ) {
 			return false;
 		}
 		/**

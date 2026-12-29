@@ -165,6 +165,7 @@ function hsrch_load_classes() {
 	require_once HSRCH_PATH . 'includes/class-hsrch-query-cache.php';
 	require_once HSRCH_PATH . 'includes/class-hsrch-settings.php';
 	require_once HSRCH_PATH . 'includes/class-hsrch-hooks.php';
+	require_once HSRCH_PATH . 'includes/class-hsrch-public-check.php';
 	require_once HSRCH_PATH . 'includes/class-hsrch-rest-api.php';
 	require_once HSRCH_PATH . 'includes/class-hsrch-admin.php';
 }

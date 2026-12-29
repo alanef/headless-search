@@ -38,7 +38,7 @@ Headless Search provides AI-powered semantic search for WordPress sites using Op
 
 Parameters: `q` (required), `type` (comma-separated post types), `limit` (up to 50; missing, empty, 0 or negative uses the default of 10), `taxonomy` and `term` (only posts in that term or its child terms; the taxonomy must be public and shown in the REST API), and `include_excluded` (include posts the site leaves out by default).
 
-Each result has `post_id`, `post_type` and `score`, then `title`, `url` and a plain-text `excerpt`. Only published posts without a password, of a post type that is indexed and public, are returned. Registered shortcodes and the text they enclose are left out of the excerpt.
+Each result has `post_id`, `post_type` and `score`, then `title`, `url` and a plain-text `excerpt`. Only published posts without a password, of an indexed post type, that a signed-out visitor can already read are returned: either the type has public pages, or the WordPress REST API shows the post to signed-out visitors. For a type without public pages, use `post_id` to build your own link, because `url` does not lead to a page. Registered shortcodes and the text they enclose are left out of the excerpt.
 
 **Status:**
 `GET /wp-json/hsrch/v1/status`
@@ -109,7 +109,7 @@ The default is `text-embedding-3-small`. You can also use `text-embedding-3-larg
 
 = Does it work with custom post types? =
 
-Yes! Any public post type that is exposed to the REST API can be indexed.
+Yes. Tick the type in settings. It does not need public pages of its own: a type that signed-out visitors can only read through the WordPress REST API, as on many headless sites, is found too.
 
 == Screenshots ==
 

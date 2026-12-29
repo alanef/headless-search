@@ -1,3 +1,6 @@
+= Unreleased =
+* Fixed: search again finds content types that have no public pages of their own, when the WordPress REST API shows them to signed-out visitors
+
 = 1.1.2 =
 * Changed: updates now come from the plugin's public GitHub repository
 * Changed: the settings page now generates caller keys, and only a key in that format can be saved there; a key already saved, or set in wp-config.php, keeps working
